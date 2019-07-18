@@ -1,1 +1,1 @@
-Welcome to the freya-trucks wiki!
+Bienvenido al WIKI de Freya Trucks
