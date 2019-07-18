@@ -1,0 +1,90 @@
+/*Tabla Auditoria de Servicios*/
+DROP TABLE IF EXISTS `auditoria_freya`.`audit_servicios`;
+CREATE TABLE  `auditoria_freya`.`audit_servicios` (
+  `idRegistro` int(11) NOT NULL AUTO_INCREMENT,
+  `usuario` varchar(100) DEFAULT NULL,
+  `fecha` datetime DEFAULT NULL,
+  `ant_idServicio` int(11) NOT NULL,
+  `nue_idServicio` int(11) NOT NULL,
+  `ant_descServicio` varchar(45) NOT NULL,
+  `nue_descServicio` varchar(45) NOT NULL,
+  `ant_valorServicio` int(11) NOT NULL,
+  `nue_valorServicio` int(11) NOT NULL,
+  `ant_activo` varchar(4) NOT NULL,
+  `nue_activo` varchar(4) NOT NULL,
+  `ant_idSede` int(11) DEFAULT NULL,
+  `nue_idSede` int(11) DEFAULT NULL,
+  `tipo` varchar(15) DEFAULT NULL,
+  PRIMARY KEY (`idRegistro`)
+) ENGINE=MyISAM AUTO_INCREMENT=113 DEFAULT CHARSET=utf8;
+/*====================================================*/
+/*Trigger Auditoria de Servicios - INSERT*/
+DELIMITER$$
+CREATE TRIGGER tg_in_audit_servicios
+    BEFORE INSERT ON servicios
+    FOR EACH ROW 
+	BEGIN
+		IF USER() not like 'root%' THEN
+			INSERT INTO auditoria_freya.audit_servicios (
+			usuario, 
+			fecha,  
+			nue_idServicio, 
+			nue_descServicio, 
+			nue_valorServicio,
+			nue_activo,
+			nue_idSede,
+			tipo)
+			values (
+			USER(), 
+			NOW(), 
+			new.idServicio,  
+			new.descServicio,  
+			new.valorServicio,
+			new.activo,
+			new.idSede,
+			'INSERT');
+	  END IF;
+	END$$
+DELIMITER;
+
+
+/*====================================================*/
+/*Trigger Auditoria de Servicios - UPDATE*/
+DELIMITER$$
+CREATE TRIGGER tg_up_audit_servicios
+    AFTER UPDATE ON servicios
+    FOR EACH ROW 
+	BEGIN
+		IF USER() not like 'root%' THEN
+			INSERT INTO auditoria_freya.audit_servicios (
+			usuario, 
+			fecha, 
+			ant_idServicio, 
+			nue_idServicio, 
+			ant_descServicio, 
+			nue_descServicio, 
+			ant_valorServicio,
+			nue_valorServicio,
+			ant_activo,
+			nue_activo,
+			ant_idSede,
+			nue_idSede,
+			tipo)
+			values (
+			USER(), 
+			NOW(), 
+			old.idServicio, 
+			new.idServicio, 
+			old.descServicio, 
+			new.descServicio, 
+			old.valorServicio,
+			new.valorServicio,
+			old.activo,
+			new.activo,
+			old.idSede,
+			new.idSede,
+			'UPDATE');
+	  END IF;
+	END$$
+DELIMITER;
+
